@@ -133,6 +133,9 @@ public class LibroRepository {
                 600, "Vanguardista"));
     }
 
+    public List<Libro> getListaLibros() {
+        return new ArrayList<>(listaLibros); // devuelve una copia para no modificar la original
+    }
     public static LibroRepository getInstance() {
         if (instancia == null) instancia = new LibroRepository();
         return instancia;

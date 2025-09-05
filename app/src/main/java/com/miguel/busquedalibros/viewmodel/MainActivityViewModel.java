@@ -10,35 +10,48 @@ import androidx.lifecycle.MutableLiveData;
 import com.miguel.busquedalibros.model.Libro;
 import com.miguel.busquedalibros.repository.LibroRepository;
 
-public class MainActivityViewModel extends AndroidViewModel {
-    private MutableLiveData<Libro> libroEncontrado = new MutableLiveData<>();
-    private MutableLiveData<String> mensajeError = new MutableLiveData<>();
+import java.util.ArrayList;
+import java.util.List;
 
-    private LibroRepository repo = LibroRepository.getInstance();
+public class MainActivityViewModel extends AndroidViewModel {
+    private final MutableLiveData<List<Libro>> librosFiltrados = new MutableLiveData<>();
+    private final MutableLiveData<String> mensajeError = new MutableLiveData<>();
+    private final LibroRepository repo = LibroRepository.getInstance();
 
     public MainActivityViewModel(@NonNull Application application) {
         super(application);
+        librosFiltrados.setValue(repo.getListaLibros()); // inicializa con todos
     }
 
-    public LiveData<Libro> getLibroEncontrado() {
-        return libroEncontrado;
+    public LiveData<List<Libro>> getLibrosFiltrados() {
+        return librosFiltrados;
     }
 
     public LiveData<String> getMensajeError() {
         return mensajeError;
     }
 
-    public void buscarLibro(String titulo) {
-        if (titulo == null || titulo.isEmpty()) {
-            mensajeError.setValue("Debe ingresar un título");
-            return;
-        }
+    // 🔎 Búsqueda dinámica
+    public void filtrarLibros(String query) {
+        List<Libro> todos = repo.getListaLibros();
 
-        Libro libro = repo.buscarLibro(titulo);
-        if (libro != null) {
-            libroEncontrado.setValue(libro);
+        if (query == null || query.isEmpty()) {
+            librosFiltrados.setValue(todos); // muestra todo si está vacío
         } else {
-            mensajeError.setValue("No se encontró el libro");
+            List<Libro> filtrados = new ArrayList<>();
+            for (Libro l : todos) {
+                if (l.getTitulo().toLowerCase().contains(query.toLowerCase())) {
+                    filtrados.add(l);
+                }
+            }
+
+            librosFiltrados.setValue(filtrados);
+
+            if (filtrados.isEmpty()) {
+                mensajeError.setValue("No se encontró ningún libro");
+            } else {
+                mensajeError.setValue(null);
+            }
         }
     }
 }
